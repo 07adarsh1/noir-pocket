@@ -38,8 +38,15 @@ npm start
 The game will be live at `http://localhost:3000`.
 
 ### 3. Run Automated Tests
+
+With the server running on port 3000, run `npm test` from another terminal.
+
+Solo games in the lobby start immediately and keep their state in the current page. Host a table to play with friends and recover that room after a reload.
+
+The app ships with a compiled utility stylesheet. After changing utility classes in `index.html`, regenerate it with:
+
 ```bash
-npm test
+npx tailwindcss@3.4.17 --config tailwind.config.cjs --output noir-utilities.css --minify
 ```
 
 ---

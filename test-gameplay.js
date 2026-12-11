@@ -27,3 +27,31 @@ assert.equal(context.state.handResult.players[0].change, 100);
 assert.equal(context.state.handResult.players[1].change, -100);
 console.log('Pausable game clock and hand result checks passed');
 
+
+const blackjackStart = html.indexOf('    function calcBlackjackScore(');
+const blackjackEnd = html.indexOf('    // 6. ENGINE B:', blackjackStart);
+assert(blackjackStart >= 0 && blackjackEnd > blackjackStart);
+const timers = [];
+const cards = (...ranks) => ranks.map(rank => ({ rank }));
+const player = { id: 'a', name: 'Alex', chips: 4850, bjBet: 150, cards: cards('8', '8'), bjStatus: 'PLAYING' };
+const blackjack = vm.createContext({
+  state: { activeSeatIndex: 0, players: [player], bj: { phase: 'playing', turnSeat: 0, dealerCards: cards('Q', '7'), deck: cards('8', '10') } },
+  window: {},
+  showToast() {}, recordMove() {}, triggerSyncedFx() {}, renderAll() {}, broadcastRoomState() {},
+  clearGameTimeout() {}, clearTurnCountdown() {}, startTurnCountdown() {}, finishHandResults() {},
+  getPacingDelays: () => ({ dealerStep: 1 }),
+  setGameTimeout: fn => timers.push(fn),
+  popCardFromDeck: deck => deck.pop()
+});
+vm.runInContext(html.slice(blackjackStart, blackjackEnd), blackjack);
+vm.runInContext('bjSplitPair(0); bjStand(0); bjStand(0);', blackjack);
+assert.equal(player.chips, 4700);
+assert.equal(player.bjSplit.first.cards[1].rank, '10');
+assert.equal(player.cards[1].rank, '8');
+assert.equal(timers.length, 1, 'the next hand cannot be played during the hand transition');
+timers.shift()();
+vm.runInContext('bjStand(0);', blackjack);
+while (timers.length) timers.shift()();
+assert.equal(player.chips, 5000, 'one winning split hand and one losing split hand settle once');
+assert.equal(vm.runInContext("blackjackReturn([{rank:'7'},{rank:'7'},{rank:'7'}], 150, [{rank:'A'},{rank:'K'}])", blackjack), 0);
+console.log('Blackjack split turn sequencing and dealer natural checks passed');
