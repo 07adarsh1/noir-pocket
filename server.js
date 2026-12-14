@@ -49,39 +49,26 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (reqPath === '/' || reqPath === '') reqPath = '/index.html';
+  if (reqPath === '/') reqPath = '/index.html';
 
-  // Only public assets should be served; never expose source, configuration or Git data.
-  if (reqPath !== '/index.html') { res.writeHead(404); res.end('Not Found'); return; }
-  const filePath = path.join(PUBLIC_DIR, 'index.html');
-
-  fs.stat(filePath, (err, stats) => {
-    if (err || !stats.isFile()) {
-      // Fallback to index.html for SPA
-      const indexPath = path.join(PUBLIC_DIR, 'index.html');
-      fs.readFile(indexPath, (readErr, content) => {
-        if (readErr) {
-          res.writeHead(404, { 'Content-Type': 'text/plain' });
-          res.end('404 Not Found');
-          return;
-        }
-        res.writeHead(200, {
-          'Content-Type': 'text/html; charset=UTF-8',
-          'Cache-Control': 'no-cache, no-store, must-revalidate'
-        });
-        res.end(content);
-      });
+  // Serve only the two public assets, never source, configuration or Git files.
+  if (!['/index.html', '/noir-utilities.css'].includes(reqPath)) {
+    res.writeHead(404);
+    res.end('Not Found');
+    return;
+  }
+  const filePath = path.join(PUBLIC_DIR, reqPath);
+  fs.readFile(filePath, (err, content) => {
+    if (err) {
+      res.writeHead(404);
+      res.end('Not Found');
       return;
     }
-
-    const ext = path.extname(filePath).toLowerCase();
-    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-
     res.writeHead(200, {
-      'Content-Type': contentType,
-      'Cache-Control': 'no-cache, no-store, must-revalidate'
+      'Content-Type': MIME_TYPES[path.extname(filePath)],
+      'Cache-Control': 'no-cache'
     });
-    fs.createReadStream(filePath).pipe(res);
+    res.end(req.method === 'HEAD' ? undefined : content);
   });
 });
 
@@ -410,38 +397,18 @@ io.on('connection', (socket) => {
       const code = roomCode.toUpperCase();
       const roomEntry = rooms.get(code);
       if (!roomEntry) return;
-      if (action === 'rebuy_chips' && (socket.data.roomCode !== code || socket.data.isSpectator || !socket.data.playerId || !(roomEntry.state.players || []).some(p => p.id === socket.data.playerId))) return;
-
-      // Real-time player rename handler (authoritative server sync)
-      if (action === 'rename_player' && payload && payload.name) {
-        if (roomEntry.state && Array.isArray(roomEntry.state.players)) {
-          const targetPlayerId = payload.playerId || socket.data.playerId;
-          const p = roomEntry.state.players.find(x => x.id === targetPlayerId);
-          if (p) {
-            p.name = String(payload.name).trim().slice(0, 14);
-            if (payload.avatar) p.avatar = payload.avatar;
-            roomEntry.updatedAt = Date.now();
-          }
-        }
-      }
-
+      if (socket.data.roomCode !== code || socket.data.isSpectator) return;
+      const seatIdx = (roomEntry.state.players || []).findIndex(p => p.id === socket.data.playerId);
+      if (seatIdx < 0) return;
       const hostSocket = io.sockets.sockets.get(roomEntry.hostSocketId);
-      if (hostSocket && hostSocket.id !== socket.id) {
-        hostSocket.emit('player_action', {
-          senderSocketId: socket.id,
-          senderPlayerId: socket.data.playerId,
-          action,
-          payload
-        });
-      } else {
-        // Broadcast to other peers if host socket changed
-        socket.to(code).emit('player_action', {
-          senderSocketId: socket.id,
-          senderPlayerId: socket.data.playerId,
-          action,
-          payload
-        });
-      }
+      if (!hostSocket || hostSocket.id === socket.id) return;
+
+      hostSocket.emit('player_action', {
+        senderSocketId: socket.id,
+        senderPlayerId: socket.data.playerId,
+        action,
+        payload: { ...payload, playerId: socket.data.playerId, seatIdx }
+      });
     } catch (e) {
       console.error('[player_action error]', e);
     }

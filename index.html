@@ -12,55 +12,11 @@
   <meta name="theme-color" content="#050507" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <script src="/socket.io/socket.io.js"></script>
-  <script>
-    if (typeof io === 'undefined') {
-      const s = document.createElement('script');
-      s.src = 'https://cdn.socket.io/4.7.5/socket.io.min.js';
-      document.head.appendChild(s);
-    }
-  </script>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script id="socketClient" src="/socket.io/socket.io.js"></script>
+  <link id="utilityStyles" rel="stylesheet" href="./noir-utilities.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    if (typeof tailwind !== "undefined") {
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-              mono: ['JetBrains Mono', 'monospace']
-            },
-            colors: {
-              obsidian: '#050507',
-              charcoal: {
-                950: '#070709',
-                900: '#0c0d12',
-                800: '#13141c',
-                700: '#1b1c27',
-                600: '#262837'
-              },
-              burgundy: {
-                950: '#2b0610',
-                900: '#4c0519',
-                800: '#881337',
-                700: '#be123c',
-                600: '#e11d48',
-                500: '#f43f5e'
-              },
-              gold: {
-                500: '#f59e0b',
-                400: '#fbbf24'
-              }
-            }
-          }
-        }
-      };
-    }
-  </script>
   <style>
     * {
       box-sizing: border-box;
@@ -564,7 +520,6 @@
     .club-games p { font-size:13px; line-height:1.6; }
     .club-games button[data-lobby-quick-game] { min-height:45px; background:#2a3430; border-color:#3d4b41; border-radius:11px; }
     .club-games button[data-lobby-quick-game]:hover { background:#dfc69a; color:#171812; }
-    #turnGuidance { border:1px solid rgba(216,189,139,.16); background:#233a2d; color:#f4eee3; padding:12px 15px; }
     #playerDockPanel { border-color:rgba(216,189,139,.2); }
     #handResult { background:rgba(33,74,53,.42); border-color:rgba(163,197,156,.3); }
     #tableView button:disabled, #waitingRoomView button:disabled { opacity:.38; cursor:not-allowed; }
@@ -685,6 +640,99 @@
       #holdemCommunityCards .playing-card, #holdemCommunityCards .community-card-slot { width:min(62px,calc((100vw - 78px) / 5)); }
     }
 
+    .practice-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      min-height: 44px;
+      margin-top: 18px;
+      color: #f3dbab;
+      text-decoration: underline;
+      text-underline-offset: 5px;
+      position: relative;
+      z-index: 1;
+    }
+    .practice-link:focus-visible { outline: 2px solid #f3dbab; outline-offset: 5px; }
+    #practiceGames { scroll-margin-top: 80px; }
+    #phoneGameField { display: none; }
+    #holdemRaiseSlider { min-width: 0; height: 34px; accent-color: #e4c692; }
+    #btnPokerCheckCall, #btnBjHit, #btnBluffPlayCards {
+      background: #e4c692;
+      color: #181710;
+    }
+    #btnPokerCheckCall:hover, #btnBjHit:hover, #btnBluffPlayCards:hover { background: #f3ddb4; }
+    #btnPokerRaise { background: #325342; color: #fff5e5; }
+    #btnPokerRaise:hover { background: #426752; }
+    #handResult:empty { display: none; }
+    #liveMoveSpotlight.is-your-turn { background: #e4c692; border-color: #f1d8a9; }
+    #liveMoveSpotlight.is-your-turn #tableActionBanner { color: #171710; }
+    #liveMoveSpotlight.is-your-turn #spotlightTurnDot { background: #345845; }
+    #bluffRankButtons[hidden] { display: none; }
+
+    @media (max-width: 639px) {
+      header { padding-top: env(safe-area-inset-top); }
+      body { padding-bottom: env(safe-area-inset-bottom); }
+      #appMain { padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }
+      #lobbyView { padding-top: 8px; }
+      .club-hero { padding: 26px 20px 43px; }
+      .club-hero h1 { font-size: clamp(40px, 13vw, 64px); }
+      .club-hero::after { opacity: .32; }
+      #lobbyView > .club-command { margin-inline: 6px; }
+      .club-command button, #btnNavLogo, #btnNavRules, #btnNavMenu, #btnUserChipsPill { min-height: 44px; }
+      #btnNavRules, #btnNavMenu { min-width: 38px; justify-content: center; }
+      input[type="text"] { font-size: 16px; min-width: 0; }
+      .club-section-heading { margin-top: 21px; }
+      .club-games { margin-top: 9px !important; padding-top: 0; }
+      .club-games > div { padding: 12px; border-radius: 15px; }
+      .club-games > div > div > div:first-child { display: none; }
+      .club-games > div > div > div:nth-child(2) { margin-top: 0; }
+      .club-games button[data-lobby-quick-game] { margin-top: 9px; }
+      .at-table header { position: static; }
+      .at-table #gameSelectorPills { display: none; }
+      .at-table.is-table-host #phoneGameField { display: block; }
+      #tableView { gap: 8px; padding-block: 0; }
+      .at-table #appMain { justify-content: flex-start; }
+      #tableView, #noirTableArena { flex: none; }
+      #noirTableArena { min-height: 0; gap: 8px; border-radius: 20px; padding: 9px; }
+      #noirTableArena > div { min-width: 0; }
+      #noirTableArena > .table-center { padding-block: 0; margin-block: 0; }
+      #centerBlackjack { padding-top: 0; margin-top: 0; }
+      #centerBlackjack .bj-felt-marking { display: none; }
+      #opponentsArc:empty { display: none; }
+      #liveMoveSpotlight { margin-bottom: 4px; }
+      #tableActionBanner { white-space: normal; }
+      #opponentsArc { display: flex; overflow-x: auto; padding: 0 0 3px; }
+      #opponentsArc [data-opp-seat] { flex: 1 0 135px; max-width: 210px; padding: 5px 7px; border-radius: 10px; }
+      #opponentsArc [data-opp-seat] > div:last-child { margin-top: 3px; }
+      #opponentsArc .card-sm { width: 20px; height: 28px; }
+      #opponentsArc .card-sm .card-center { display: none; }
+      #opponentsArc [data-opp-seat] > div:last-child > div:first-child { min-height: 30px; }
+      #centerHoldem, #centerBluff { row-gap: 4px; }
+      #centerHoldem > *, #centerBluff > * { margin-block: 0 !important; }
+      #holdemCommunityCards { min-height: 60px; }
+      #holdemCommunityCards .playing-card, #holdemCommunityCards .community-card-slot { width: min(52px, calc((100% - 12px) / 5)); }
+      #bluffCenterPileVisual { min-height: 66px; padding: 4px; }
+      #bluffCenterPileVisual .playing-card, #bluffCenterPileVisual .community-card-slot { width: 46px; height: 60px; }
+      #activePlayerName { display: block; max-width: 20vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #activeBankrollPill { flex-shrink: 0; }
+      #playerDockPanel { padding: 7px 9px 9px; border-radius: 18px; backdrop-filter: none; }
+      #playerDockPanel > :not([hidden]) ~ :not([hidden]) { margin-top: 5px; }
+      #activePlayerHandRow:not(.bluff-hand) { min-height: 0; padding-block: 4px; }
+      #activePlayerHandRow:not(.bluff-hand) .playing-card,
+      #bjDealerCards .playing-card, #bjDealerCards .community-card-slot { width: 43px; height: 60px; }
+      #bjDealerCards { min-height: 62px; }
+      #activePlayerHandRow.bluff-hand { min-height: 100px; padding-block: 16px 3px; }
+      #activePlayerHandRow.bluff-hand .playing-card { width: 49px; height: 73px; }
+      #holdemRaiseRow { gap: 3px; padding: 3px 6px; }
+      #holdemRaiseRow > div:last-child { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #holdemRaiseRow button { padding-inline: 3px; }
+      #holdemRankingsButton { min-height: 36px; }
+      #bluffRankButtons { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+      #bluffRankButtons .bluff-rank-btn { width: 100%; }
+      #tableToolsDrawer { padding-bottom: env(safe-area-inset-bottom); }
+      #createRoomModal, #joinRoomModal, #rulesModal, #profileModal, #shareModal { overflow-y: auto; align-items: safe center; }
+      #playerDockPanel .bj-chip-btn, #playerDockPanel #btnBjClearBet { min-height: 44px; }
+    }
   </style>
 </head>
 <body class="bg-noir-radial text-zinc-100 selection:bg-rose-600 selection:text-white min-h-[100dvh] flex flex-col justify-between">
@@ -791,6 +839,15 @@
           <div id="phoneSeatSwitcher" class="grid grid-cols-2 gap-2"></div>
         </div>
 
+        <div id="phoneGameField">
+          <label for="phoneGamePicker" class="block text-xs font-semibold text-zinc-300 mb-2">Table game</label>
+          <select id="phoneGamePicker" class="w-full rounded-xl border border-white/10 bg-charcoal-900 px-3 py-3 text-sm text-white">
+            <option value="blackjack">Blackjack</option>
+            <option value="holdem">Texas Hold’em</option>
+            <option value="bluff">Bluff</option>
+          </select>
+        </div>
+
         <!-- Bot & Auto-Play Options -->
         <div class="space-y-3 pt-4 border-t border-white/10">
           <label class="flex items-center justify-between gap-3 text-xs text-zinc-300 cursor-pointer p-3 rounded-xl bg-charcoal-900 border border-white/5">
@@ -880,7 +937,7 @@
   </div>
 
   <!-- MAIN VIEWPORT CONTAINER -->
-  <main class="flex-1 w-full flex flex-col justify-center items-center p-3 sm:p-6 md:p-8">
+  <main id="appMain" class="flex-1 w-full flex flex-col justify-center items-center p-3 sm:p-6 md:p-8">
 
     <!-- =========================================================================
          SCREEN 1: SLEEK, MINIMAL MAIN LOBBY
@@ -889,10 +946,9 @@
       
       <!-- Welcome -->
       <div class="club-hero">
-        <div class="club-eyebrow">A little room for a good game</div>
-        <h1>Good cards.<br><em>Better company.</em></h1>
-        <p class="hero-copy">Your favorite card games, around one private table. Invite your people, take a seat, and play at your own pace.</p>
-        <p class="hero-meta">Blackjack &nbsp; / &nbsp; Texas Hold'em &nbsp; / &nbsp; Bluff</p>
+        <h1>NOIR <em>Pocket</em></h1>
+        <p class="hero-copy">Play with friends at a private table or start a solo game with bots.</p>
+        <a class="practice-link" href="#practiceGames">Play solo <span aria-hidden="true">↓</span></a>
       </div>
 
       <!-- Command Bar: Host Table or Join with Code -->
@@ -918,9 +974,8 @@
         </div>
       </div>
 
-      <div class="club-section-heading">
-        <div><h2>Pick your game.</h2><p>Three classics. One table. Plenty of good company.</p></div>
-        <span>01 — Choose your game</span>
+      <div id="practiceGames" class="club-section-heading">
+        <h2>Solo games</h2>
       </div>
       <!-- 3 EDITORIAL GAME CARDS -->
       <div class="club-games grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
@@ -1300,7 +1355,7 @@
           <div id="centerBlackjack" class="hidden flex flex-col items-center justify-center pt-2">
             <div class="bj-felt-marking text-center select-none pointer-events-none mb-2.5">
               <div class="text-[10px] sm:text-xs font-bold tracking-[0.25em] text-rose-300/40 uppercase font-serif">BLACKJACK PAYS 3 TO 2</div>
-              <div class="text-[8px] sm:text-[9px] tracking-widest text-zinc-500/50 uppercase font-mono mt-0.5">Dealer Must Stand on 17 &bull; Insurance Pays 2 to 1 &bull; Automated Shoe</div>
+              <div class="text-[8px] sm:text-[9px] tracking-widest text-zinc-500/50 uppercase font-mono mt-0.5">Dealer stands on 17</div>
             </div>
             <div class="flex items-center gap-2 mb-2">
               <span class="text-xs font-bold text-zinc-400 uppercase tracking-widest font-mono">AUTOMATED HOUSE DEALER</span>
@@ -1312,7 +1367,7 @@
         </div>
 
         <!-- 2. MIDDLE TABLE FELT: POT / COMMUNITY CARDS / BLUFF PILE & CONTEXT PILL -->
-        <div class="my-auto flex flex-col items-center justify-center text-center z-10 w-full py-2">
+        <div class="table-center my-auto flex flex-col items-center justify-center text-center z-10 w-full py-2">
           
           <!-- Modern Action Banner -->
           <div id="liveMoveSpotlight" class="mb-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 shadow-lg max-w-full transition-transform duration-200">
@@ -1324,7 +1379,7 @@
 
           <!-- Hold'em Center Felt: Pot + 5 Community Slots -->
           <div id="centerHoldem" class="hidden flex flex-col items-center w-full space-y-3">
-            <div class="flex items-center gap-2.5">
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
               <div id="holdemPotPill" class="px-4 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs sm:text-sm font-mono font-bold text-white flex items-center gap-2 transition-transform duration-200">
                 <span class="flex items-center -space-x-1.5">
                   <span class="w-3.5 h-3.5 rounded-full bg-rose-500 border border-rose-200 ring-1 ring-black/40 shadow-sm"></span>
@@ -1343,7 +1398,7 @@
 
           <!-- Bluff Center Felt: Played Pile + Declared Rank -->
           <div id="centerBluff" class="hidden flex flex-col items-center w-full space-y-2.5">
-            <div class="flex items-center gap-2.5">
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
               <div class="px-3.5 py-1 rounded-lg bg-rose-600/10 border border-rose-500/30 text-xs font-semibold text-white">
                 Declared Rank: <span id="bluffDeclaredRankBadge" class="text-rose-400 font-bold ml-1 font-mono">Any</span>
               </div>
@@ -1418,8 +1473,7 @@
           <div id="rebuyHelp" class="mt-1 text-xs text-amber-200/80">Rebuy 5,000 chips to join the next hand.</div>
           <button id="btnRebuy" type="button" class="mt-3 w-full rounded-xl bg-amber-200 px-4 py-3 text-xs font-bold text-zinc-950 disabled:opacity-40">Rebuy 5,000 chips</button>
         </div>
-        <div id="turnGuidance" role="status" aria-live="polite" class="rounded-xl px-3 py-2 text-sm font-semibold bg-white/5 text-zinc-300"></div>
-        <details class="text-xs text-zinc-400"><summary class="cursor-pointer text-zinc-300 font-semibold">How to play</summary><p id="tableRules" class="mt-2 leading-relaxed"></p></details>
+        <div id="turnGuidance" class="sr-only" role="status" aria-live="polite"></div>
         <!-- Player's Private Hole Cards Row -->
         <div id="activePlayerHandRow" class="flex items-center justify-center gap-2 overflow-x-auto custom-scrollbar pt-2 pb-1 px-2 min-h-[96px]"></div>
         <section id="holdemHandGuide" class="hidden holdem-hand-guide" aria-label="Poker hand guide">
@@ -1489,7 +1543,7 @@
           <div id="holdemRaiseRow" class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-charcoal-900/90 border border-white/5">
             <div class="flex items-center gap-3 flex-1">
               <span class="text-xs font-mono font-bold text-zinc-300 whitespace-nowrap">$<span id="holdemRaiseVal" class="text-white text-sm">100</span></span>
-              <input id="holdemRaiseSlider" type="range" min="50" max="2500" step="25" value="100" class="w-full cursor-pointer h-1.5 rounded-lg bg-charcoal-700" />
+              <input id="holdemRaiseSlider" type="range" min="50" max="2500" step="1" value="100" aria-label="Raise to chip amount" class="w-full cursor-pointer rounded-lg" />
             </div>
             <div class="flex items-center gap-1.5 shrink-0 justify-end">
               <button type="button" data-poker-preset="min" class="poker-preset-btn px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] font-semibold text-zinc-300">Min</button>
@@ -1502,12 +1556,12 @@
           <!-- Essential Poker Actions -->
           <div id="holdemActionButtonsGrid" class="grid grid-cols-3 gap-2 sm:gap-3">
             <button id="btnPokerFold" type="button" class="py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 text-zinc-300 font-bold text-xs uppercase tracking-wider transition">
-              Fold Hand
+              Fold
             </button>
             <button id="btnPokerCheckCall" type="button" class="py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs uppercase tracking-wider transition">
               Check / Call
             </button>
-            <button id="btnPokerRaise" type="button" class="py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-rose-900/30">
+            <button id="btnPokerRaise" type="button" aria-expanded="false" aria-controls="holdemRaiseRow" class="py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-rose-900/30">
               Raise Bet
             </button>
           </div>
@@ -2441,7 +2495,7 @@
       const fxEvent = Object.assign({ id: Date.now() + secureRandomInt(99999) }, fxPayload);
       state.lastFxEvent = fxEvent;
       emitTableFx(fxEvent);
-      if (typeof socket !== 'undefined' && socket && isSocketConnected && state.inRoom) {
+      if (!soloGame && socket && isSocketConnected && state.inRoom) {
         try {
           socket.emit('sync_fx', {
             roomCode: state.roomCode,
@@ -2516,6 +2570,10 @@
       }
     };
 
+    function escapeHtmlText(value) {
+      return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    }
+
     function getPlayerInitials(name) {
       const clean = (name || 'P').trim().toUpperCase();
       const parts = clean.split(/\s+/);
@@ -2571,12 +2629,14 @@
     }
 
     function getStoredMyId() {
-      let id = safeGetSession('noir_my_player_id');
-      if (!id) {
-        id = 'usr_' + Date.now().toString(36) + '_' + secureRandomInt(9999);
-        safeSetSession('noir_my_player_id', id);
+      if (!pagePlayerId) {
+        pagePlayerId = safeGetSession('noir_my_player_id');
+        if (!pagePlayerId) {
+          pagePlayerId = 'usr_' + Date.now().toString(36) + '_' + secureRandomInt(9999);
+          safeSetSession('noir_my_player_id', pagePlayerId);
+        }
       }
-      return id;
+      return pagePlayerId;
     }
 
     function getStoredPlayerName() {
@@ -2684,6 +2744,9 @@
 
     let roomChannel = null;
     let socket = null;
+    let soloGame = false;
+    let holdemSizingOpen = false;
+    let pagePlayerId;
     let isSocketConnected = false;
     let sessionRecovering = false;
     let restoringAfterReload = false;
@@ -2753,6 +2816,13 @@
         }
       }
 
+      if (incoming.bluff && myIdx >= 0) {
+        const cards = incoming.players[myIdx].cards || [];
+        incoming.bluff.selectedCardUids = Object.fromEntries(cards
+          .filter(card => state.bluff.selectedCardUids[card.uid])
+          .map(card => [card.uid, true]));
+        incoming.bluff.chosenRankInput = state.bluff.chosenRankInput;
+      }
       Object.assign(state, incoming);
       if (isSpectator) {
         state.isSpectator = true;
@@ -2834,10 +2904,11 @@
     // =========================================================================
     function dispatchTableAction(action, payload = {}) {
       const host = state.players.find(p => p.id === state.hostId);
-      if (state.inRoom && socket && (!isSocketConnected || sessionRecovering || gameClockPaused || (host && host.isDisconnected))) {
+      if (state.inRoom && !soloGame && socket && (!isSocketConnected || sessionRecovering || gameClockPaused || (host && host.isDisconnected))) {
         showToast('Waiting for the connection to recover');
         return;
       }
+      if (state.isSpectator) return;
       if (isHostUser()) {
         executeTableAction(action, payload);
       } else {
@@ -2881,8 +2952,17 @@
       if (sIdx === undefined || sIdx < 0) sIdx = state.activeSeatIndex;
 
       switch (action) {
+        case 'bj_set_wager': {
+          const player = state.players[sIdx];
+          if (state.gameMode !== 'blackjack' || state.bj.phase !== 'betting' || !player || !Number.isSafeInteger(payload.amount)) break;
+          const wager = payload.reset ? 25 : (player.bjBet || 100) + payload.amount;
+          player.bjBet = Math.min(player.chips, Math.max(25, wager));
+          broadcastRoomState();
+          renderAll();
+          break;
+        }
         case 'bj_deal':
-          dealBlackjackRound();
+          if (state.gameMode === 'blackjack' && state.bj.phase === 'betting') dealBlackjackRound();
           break;
         case 'bj_hit':
           bjHit(sIdx);
@@ -2897,7 +2977,7 @@
           bjSplitPair(sIdx);
           break;
         case 'poker_new_hand':
-          startHoldemHand();
+          if (state.gameMode === 'holdem' && state.holdem.phase === 'showdown') startHoldemHand();
           break;
         case 'poker_fold':
           pokerActionFold(sIdx);
@@ -2909,7 +2989,7 @@
           pokerActionRaise(sIdx, payload.amount);
           break;
         case 'bluff_new_game':
-          startBluffGame();
+          if (state.gameMode === 'bluff' && state.bluff.phase === 'gameover') startBluffGame();
           break;
         case 'bluff_play':
           bluffPlaySelectedCards(sIdx, payload.uids, payload.declaredRank);
@@ -2980,7 +3060,7 @@
       updateTurnTimerDisplay(seatIdx);
 
       window.__turnCountdownInterval = setInterval(() => {
-        if (gameClockPaused || (socket && !isSocketConnected)) return;
+        if (gameClockPaused || (!soloGame && socket && !isSocketConnected)) return;
         state.turnSecondsLeft--;
         updateTurnTimerDisplay(seatIdx);
 
@@ -3113,7 +3193,7 @@
           renderAll();
           console.log('[NOIR Socket] Connected to server, ID:', socket.id);
           const myId = getStoredMyId();
-          if (state.inRoom && state.roomCode) {
+          if (state.inRoom && !soloGame && state.roomCode) {
             sessionRecovering = true;
             renderAll();
             socket.emit('reconnect_session', { roomCode: state.roomCode, playerId: myId }, (res) => {
@@ -3156,7 +3236,7 @@
 
         socket.on('disconnect', () => {
           isSocketConnected = false;
-          if (state.inRoom && isHostUser()) pauseGameClock();
+          if (state.inRoom && !soloGame && isHostUser()) pauseGameClock();
           updateSyncIndicator(false);
           console.log('[NOIR Socket] Disconnected from server');
           renderAll();
@@ -3173,8 +3253,10 @@
 
         socket.on('player_action', (data) => {
           if (isHostUser() && data && data.action) {
-            const payload = ['set_ready', 'rebuy_chips'].includes(data.action) ? { ...data.payload, playerId: data.senderPlayerId } : data.payload;
-            executeTableAction(data.action, payload);
+            if (!state.inRoom || soloGame || !data.senderPlayerId) return;
+            const seatIdx = state.players.findIndex(player => player.id === data.senderPlayerId);
+            if (seatIdx < 0) return;
+            executeTableAction(data.action, { ...data.payload, seatIdx, playerId: data.senderPlayerId });
           }
         });
 
@@ -3291,6 +3373,7 @@
     } catch (e) {}
 
     function broadcastRoomState() {
+      if (soloGame) return;
       try {
         const payload = getSanitizedState();
 
@@ -3328,7 +3411,8 @@
       return code;
     }
 
-    function createPrivateRoom(startChips, maxSeats, selectedGame, autoAddBots = false) {
+    function createPrivateRoom(maxSeats, selectedGame, practice = false) {
+      soloGame = practice;
       const hostInput = document.getElementById('inputCreateHostName');
       const hostName = (hostInput?.value || getStoredPlayerName()).trim().slice(0, 14) || 'Alex';
       saveStoredPlayerName(hostName);
@@ -3362,7 +3446,7 @@
       ];
 
       // Auto-seed required bots for quick play so the room is immediately playable!
-      if (autoAddBots) {
+      if (practice) {
         if (state.gameMode === 'holdem') {
           addBotToRoom(false);
         } else if (state.gameMode === 'bluff') {
@@ -3373,6 +3457,10 @@
 
       resetAnimationTracking(false);
 
+      if (soloGame) {
+        hostStartGame();
+        return;
+      }
       if (socket && isSocketConnected) {
         socket.emit('create_room', {
           roomCode: state.roomCode,
@@ -3601,7 +3689,7 @@
     }
 
     function hostStartGame() {
-      if (state.inRoom && socket && (!isSocketConnected || sessionRecovering || gameClockPaused)) {
+      if (state.inRoom && !soloGame && socket && (!isSocketConnected || sessionRecovering || gameClockPaused)) {
         showToast('Waiting for the connection to recover');
         return;
       }
@@ -3622,7 +3710,7 @@
       state.inWaitingRoom = false;
       switchGameMode(state.gameMode);
       broadcastRoomState();
-      showToast('Game started!');
+      if (!soloGame) showToast('Game started!');
     }
 
     function beginHandResults() {
@@ -3694,9 +3782,10 @@
     }
 
     function switchGameMode(newMode) {
-      if (state.inRoom && socket && (!isSocketConnected || sessionRecovering || gameClockPaused)) { showToast('Waiting for the connection to recover'); return; }
+      if (state.inRoom && !soloGame && socket && (!isSocketConnected || sessionRecovering || gameClockPaused)) { showToast('Waiting for the connection to recover'); return; }
       clearGameTimers();
       clearTurnCountdown();
+      holdemSizingOpen = false;
       state.handResult = null;
       state.gameMode = newMode;
       const myId = getStoredMyId();
@@ -3756,9 +3845,11 @@
       state.bj.dealerCards = [];
       state.bj.dealerHoleHidden = true;
       state.bj.turnSeat = 0;
+      state.bj.pendingTurn = false;
       for (const p of state.players) {
         p.cards = [];
         p.bjStatus = '';
+        delete p.bjSplit;
         if (!p.bjBet || p.bjBet > p.chips) {
           p.bjBet = Math.min(100, Math.max(25, p.chips));
         }
@@ -3780,9 +3871,11 @@
       state.bj.dealerCards = [popCardFromDeck(state.bj.deck), popCardFromDeck(state.bj.deck)];
 
       for (const p of state.players) {
+        delete p.bjSplit;
         if (p.chips <= 0) { p.cards = []; p.bjBet = 0; p.bjStatus = 'OUT'; p.lastMoveBadge = 'REBUY'; continue; }
         const bet = Math.min(p.chips, Math.max(25, p.bjBet || 100));
         p.bjBet = bet;
+        p.bjOriginalWager = bet;
         p.chips -= bet;
         p.cards = [popCardFromDeck(state.bj.deck), popCardFromDeck(state.bj.deck)];
         const sc = calcBlackjackScore(p.cards).total;
@@ -3792,11 +3885,12 @@
 
       triggerSyncedFx({ kind: 'chip_to_pot', seatIdx: state.activeSeatIndex });
       state.bj.turnSeat = 0;
-      broadcastRoomState();
       advanceBlackjackTurn();
     }
 
     function advanceBlackjackTurn() {
+      if (state.bj.phase !== 'playing') return;
+      state.bj.pendingTurn = false;
       clearGameTimeout(window.__aiTurnTimer);
       while (
         state.bj.turnSeat < state.players.length &&
@@ -3812,10 +3906,15 @@
       }
 
       const activeP = state.players[state.bj.turnSeat];
+      if (activeP.bjSplit && calcBlackjackScore(activeP.cards).total === 21) {
+        finishBlackjackTurn(activeP, 500);
+        return;
+      }
       state.bannerText =
         state.bj.turnSeat === state.activeSeatIndex
           ? 'Your turn — Hit or Stand'
-          : `${activeP.name} is deciding...`;
+          : `${activeP.name} is deciding…`;
+      broadcastRoomState();
       renderAll();
 
       const delays = getPacingDelays();
@@ -3835,8 +3934,23 @@
       }
     }
 
+    function finishBlackjackTurn(player, delay) {
+      state.bj.pendingTurn = true;
+      if (player.bjSplit && !player.bjSplit.first) {
+        player.bjSplit.first = { cards: player.cards, bet: player.bjBet };
+        ({ cards: player.cards, bet: player.bjBet } = player.bjSplit.second);
+        delete player.bjSplit.second;
+        player.bjStatus = 'PLAYING';
+      } else {
+        state.bj.turnSeat++;
+      }
+      broadcastRoomState();
+      renderAll();
+      setGameTimeout(advanceBlackjackTurn, delay);
+    }
+
     function bjHit(seatIdx) {
-      if (state.bj.phase !== 'playing' || seatIdx !== state.bj.turnSeat) return;
+      if (state.bj.phase !== 'playing' || state.bj.pendingTurn || seatIdx !== state.bj.turnSeat || state.players[seatIdx]?.bjStatus !== 'PLAYING' || calcBlackjackScore(state.players[seatIdx].cards).total >= 21) return;
       clearTurnCountdown();
       const p = state.players[seatIdx];
       p.cards.push(popCardFromDeck(state.bj.deck));
@@ -3847,22 +3961,17 @@
         if (seatIdx === state.activeSeatIndex) {
           triggerSyncedFx({ kind: 'outcome_pulse', result: 'lose' });
         }
-        state.bj.turnSeat++;
-        broadcastRoomState();
-        renderAll();
-        setGameTimeout(advanceBlackjackTurn, 1000);
+        finishBlackjackTurn(p, 1000);
       } else if (total === 21) {
         p.bjStatus = '21';
         recordMove(p.name, '21', `${p.name} hit 21!`, seatIdx);
-        state.bj.turnSeat++;
-        broadcastRoomState();
-        renderAll();
-        setGameTimeout(advanceBlackjackTurn, 1000);
+        finishBlackjackTurn(p, 1000);
       } else {
         recordMove(p.name, `Hit (${total})`, `${p.name} hits (${total})`, seatIdx);
-        broadcastRoomState();
-        renderAll();
         if (seatIdx !== state.activeSeatIndex) {
+          state.bj.pendingTurn = true;
+          broadcastRoomState();
+          renderAll();
           setGameTimeout(advanceBlackjackTurn, 800);
         } else {
           advanceBlackjackTurn();
@@ -3871,52 +3980,52 @@
     }
 
     function bjStand(seatIdx) {
-      if (state.bj.phase !== 'playing' || seatIdx !== state.bj.turnSeat) return;
+      if (state.bj.phase !== 'playing' || state.bj.pendingTurn || seatIdx !== state.bj.turnSeat || state.players[seatIdx]?.bjStatus !== 'PLAYING' || calcBlackjackScore(state.players[seatIdx].cards).total >= 21) return;
       clearTurnCountdown();
       const p = state.players[seatIdx];
       const total = calcBlackjackScore(p.cards).total;
       p.bjStatus = 'STAND';
       recordMove(p.name, `Stand ${total}`, `${p.name} stands on ${total}`, seatIdx);
-      state.bj.turnSeat++;
-      broadcastRoomState();
-      renderAll();
-      setGameTimeout(advanceBlackjackTurn, 800);
+      finishBlackjackTurn(p, 800);
     }
 
     function bjDoubleDown(seatIdx) {
-      if (state.bj.phase !== 'playing' || seatIdx !== state.bj.turnSeat) return;
-      clearTurnCountdown();
+      if (state.bj.phase !== 'playing' || state.bj.pendingTurn || seatIdx !== state.bj.turnSeat || state.players[seatIdx]?.bjStatus !== 'PLAYING' || calcBlackjackScore(state.players[seatIdx].cards).total >= 21) return;
       const p = state.players[seatIdx];
       if (p.cards.length !== 2 || p.chips < p.bjBet) return;
+      clearTurnCountdown();
       p.chips -= p.bjBet;
       p.bjBet *= 2;
       p.cards.push(popCardFromDeck(state.bj.deck));
       const total = calcBlackjackScore(p.cards).total;
       p.bjStatus = total > 21 ? 'BUST' : 'DOUBLED';
       recordMove(p.name, total > 21 ? 'BUST' : `2x (${total})`, `${p.name} doubled to ${total}`, seatIdx);
-      state.bj.turnSeat++;
-      broadcastRoomState();
-      renderAll();
-      setGameTimeout(advanceBlackjackTurn, 1000);
+      finishBlackjackTurn(p, 1000);
     }
 
     function bjSplitPair(seatIdx) {
-      if (state.bj.phase !== 'playing' || seatIdx !== state.bj.turnSeat) return;
-      clearTurnCountdown();
+      if (state.bj.phase !== 'playing' || state.bj.pendingTurn || seatIdx !== state.bj.turnSeat || state.players[seatIdx]?.bjStatus !== 'PLAYING' || calcBlackjackScore(state.players[seatIdx].cards).total >= 21) return;
       const p = state.players[seatIdx];
-      if (p.cards.length !== 2 || p.cards[0].rank !== p.cards[1].rank || p.chips < p.bjBet) return;
+      if (p.bjSplit || p.cards.length !== 2 || p.cards[0].rank !== p.cards[1].rank || p.chips < p.bjBet) return;
+      clearTurnCountdown();
       p.chips -= p.bjBet;
       triggerSyncedFx({ kind: 'chip_to_pot', seatIdx });
-      p.cards = [p.cards[0], popCardFromDeck(state.bj.deck)];
-      showToast('Pair split');
-      const total = calcBlackjackScore(p.cards).total;
-      if (total === 21) {
-        p.bjStatus = '21';
-        state.bj.turnSeat++;
-      }
-      broadcastRoomState();
-      renderAll();
-      setGameTimeout(advanceBlackjackTurn, 800);
+      const [first, second] = p.cards;
+      p.cards = [first, popCardFromDeck(state.bj.deck)];
+      p.bjSplit = { second: { cards: [second, popCardFromDeck(state.bj.deck)], bet: p.bjBet } };
+      recordMove(p.name, 'Split', `${p.name} split their pair`, seatIdx);
+      advanceBlackjackTurn();
+    }
+
+    function blackjackReturn(cards, bet, dealerCards, split = false) {
+      const score = calcBlackjackScore(cards).total;
+      const dealer = calcBlackjackScore(dealerCards).total;
+      const natural = !split && cards.length === 2 && score === 21;
+      if (score > 21) return 0;
+      if (dealerCards.length === 2 && dealer === 21) return natural ? bet : 0;
+      if (natural) return Math.floor(bet * 2.5);
+      if (dealer > 21 || score > dealer) return bet * 2;
+      return score === dealer ? bet : 0;
     }
 
     function runAutomatedDealerBlackjack() {
@@ -3932,7 +4041,7 @@
 
       function stepDealer() {
         const curScore = calcBlackjackScore(state.bj.dealerCards).total;
-        if (curScore < 17) {
+        if (curScore < 17 && state.players.some(p => p.cards.length && (calcBlackjackScore(p.cards).total <= 21 || (p.bjSplit?.first && calcBlackjackScore(p.bjSplit.first.cards).total <= 21)))) {
           state.bannerText = `Dealer takes a card (${curScore} < 17)...`;
           renderAll();
           setGameTimeout(() => {
@@ -3956,29 +4065,15 @@
 
         for (const p of state.players) {
           if (p.bjStatus === 'OUT') continue;
-          const pScore = calcBlackjackScore(p.cards).total;
-          const isNatural = p.cards.length === 2 && pScore === 21;
-          if (pScore > 21) {
-            p.bjStatus = 'LOSE';
-            p.lastMoveBadge = 'LOSE';
-          } else if (isNatural && dScore !== 21) {
-            const winAmt = Math.floor(p.bjBet * 2.5);
-            p.chips += winAmt;
-            p.bjStatus = `WIN +$${winAmt - p.bjBet}`;
-            p.lastMoveBadge = 'WIN';
-          } else if (dBust || pScore > dScore) {
-            const winAmt = p.bjBet * 2;
-            p.chips += winAmt;
-            p.bjStatus = `WIN +$${p.bjBet}`;
-            p.lastMoveBadge = 'WIN';
-          } else if (pScore === dScore) {
-            p.chips += p.bjBet;
-            p.bjStatus = 'PUSH';
-            p.lastMoveBadge = 'PUSH';
-          } else {
-            p.bjStatus = 'LOSE';
-            p.lastMoveBadge = 'LOSE';
-          }
+          const first = p.bjSplit?.first;
+          const returned = blackjackReturn(p.cards, p.bjBet, state.bj.dealerCards, Boolean(first))
+            + (first ? blackjackReturn(first.cards, first.bet, state.bj.dealerCards, true) : 0);
+          const gain = returned - p.bjBet - (first?.bet || 0);
+          p.chips += returned;
+          p.bjBet = Math.min(p.chips, p.bjOriginalWager ?? p.bjBet);
+          delete p.bjOriginalWager;
+          p.lastMoveBadge = gain > 0 ? 'WIN' : gain < 0 ? 'LOSE' : 'PUSH';
+          p.bjStatus = gain > 0 ? `WIN +$${gain}` : gain < 0 ? `LOSE −$${-gain}` : 'PUSH';
         }
 
         const me = state.players[state.activeSeatIndex] || state.players[0];
@@ -3991,7 +4086,7 @@
         }
         triggerSyncedFx({
           kind: 'outcome_pulse',
-          result: status.startsWith('WIN') ? 'win' : status === 'LOSE' ? 'lose' : 'push'
+          result: status.startsWith('WIN') ? 'win' : status.startsWith('LOSE') ? 'lose' : 'push'
         });
         broadcastRoomState();
         renderAll();
@@ -4139,10 +4234,9 @@
       state.players[bbIdx].pokerCommitted = bbAmt;
 
       state.holdem.pot = sbAmt + bbAmt;
-      state.holdem.currentBet = bbAmt;
+      state.holdem.currentBet = state.holdem.bigBlind;
       state.holdem.turnSeat = (bbIdx + 1) % n;
       for (const p of state.players) p.lastMoveBadge = p.pokerBet ? `$${p.pokerBet}` : '';
-      broadcastRoomState();
       checkHoldemProgression();
     }
 
@@ -4170,12 +4264,18 @@
         p => (state.holdem.actedThisStreet[p.id] && p.pokerBet === state.holdem.currentBet) || p.chips === 0
       );
 
-      if (allMatched) {
+      const funded = activePlayers.filter(p => p.chips > 0);
+      const noFurtherBets = funded.length === 1 && funded[0].pokerBet >= state.holdem.currentBet;
+      if (allMatched || noFurtherBets) {
         clearTurnCountdown();
         advanceHoldemStreet();
         return;
       }
 
+      if (state.holdem.turnSeat < 0) {
+        state.holdem.turnSeat = state.holdem.nextSeat ?? (state.holdem.dealerIdx + 1) % state.players.length;
+      }
+      delete state.holdem.nextSeat;
       let safety = 0;
       while (
         (state.players[state.holdem.turnSeat].pokerFolded ||
@@ -4193,7 +4293,8 @@
           ? toCall > 0
             ? `Your turn — Call $${toCall} or Raise`
             : 'Your turn — Check or Bet'
-          : `${curr.name} is thinking...`;
+          : `${curr.name} is thinking…`;
+      broadcastRoomState();
       renderAll();
 
       const delays = getPacingDelays();
@@ -4218,6 +4319,8 @@
     function advanceHoldemStreet() {
       clearTurnCountdown();
       state.holdem.actedThisStreet = {};
+      state.holdem.turnSeat = -1;
+      state.holdem.nextSeat = (state.holdem.dealerIdx + 1) % state.players.length;
       state.holdem.currentBet = 0;
       for (const p of state.players) {
         p.pokerBet = 0;
@@ -4235,10 +4338,7 @@
         );
         broadcastRoomState();
         renderAll();
-        setGameTimeout(() => {
-          state.holdem.turnSeat = (state.holdem.dealerIdx + 1) % state.players.length;
-          checkHoldemProgression();
-        }, delays.streetPause);
+        setGameTimeout(checkHoldemProgression, delays.streetPause);
         return;
       } else if (state.holdem.phase === 'flop') {
         state.holdem.phase = 'turn';
@@ -4246,10 +4346,7 @@
         state.holdem.community.push(popCardFromDeck(state.holdem.deck));
         broadcastRoomState();
         renderAll();
-        setGameTimeout(() => {
-          state.holdem.turnSeat = (state.holdem.dealerIdx + 1) % state.players.length;
-          checkHoldemProgression();
-        }, delays.streetPause);
+        setGameTimeout(checkHoldemProgression, delays.streetPause);
         return;
       } else if (state.holdem.phase === 'turn') {
         state.holdem.phase = 'river';
@@ -4257,10 +4354,7 @@
         state.holdem.community.push(popCardFromDeck(state.holdem.deck));
         broadcastRoomState();
         renderAll();
-        setGameTimeout(() => {
-          state.holdem.turnSeat = (state.holdem.dealerIdx + 1) % state.players.length;
-          checkHoldemProgression();
-        }, delays.streetPause);
+        setGameTimeout(checkHoldemProgression, delays.streetPause);
         return;
       } else {
         resolveHoldemShowdown();
@@ -4308,7 +4402,7 @@
     }
 
     function pokerActionFold(seatIdx) {
-      if (state.holdem.phase === 'showdown' || seatIdx !== state.holdem.turnSeat) return;
+      if (state.holdem.phase === 'showdown' || seatIdx < 0 || seatIdx !== state.holdem.turnSeat || state.players[seatIdx].pokerFolded || state.players[seatIdx].chips <= 0) return;
       clearTurnCountdown();
       const p = state.players[seatIdx];
       p.pokerFolded = true;
@@ -4319,14 +4413,15 @@
         seatIdx
       });
       recordMove(p.name, 'Fold', `${p.name} folds`, seatIdx);
-      state.holdem.turnSeat = (state.holdem.turnSeat + 1) % state.players.length;
+      state.holdem.nextSeat = (seatIdx + 1) % state.players.length;
+      state.holdem.turnSeat = -1;
       broadcastRoomState();
       renderAll();
-      setGameTimeout(checkHoldemProgression, 750);
+      setGameTimeout(checkHoldemProgression, 450);
     }
 
     function pokerActionCheckCall(seatIdx) {
-      if (state.holdem.phase === 'showdown' || seatIdx !== state.holdem.turnSeat) return;
+      if (state.holdem.phase === 'showdown' || seatIdx < 0 || seatIdx !== state.holdem.turnSeat || state.players[seatIdx].pokerFolded || state.players[seatIdx].chips <= 0) return;
       clearTurnCountdown();
       const p = state.players[seatIdx];
       const needed = Math.min(p.chips, Math.max(0, state.holdem.currentBet - p.pokerBet));
@@ -4347,14 +4442,16 @@
         needed === 0 ? `${p.name} checks` : `${p.name} calls $${needed}`,
         seatIdx
       );
-      state.holdem.turnSeat = (state.holdem.turnSeat + 1) % state.players.length;
+      state.holdem.nextSeat = (seatIdx + 1) % state.players.length;
+      state.holdem.turnSeat = -1;
       broadcastRoomState();
       renderAll();
-      setGameTimeout(checkHoldemProgression, 750);
+      setGameTimeout(checkHoldemProgression, 450);
     }
 
     function pokerActionRaise(seatIdx, targetTotalBet) {
-      if (state.holdem.phase === 'showdown' || seatIdx !== state.holdem.turnSeat) return;
+      if (!Number.isSafeInteger(targetTotalBet)) return;
+      if (state.holdem.phase === 'showdown' || seatIdx < 0 || seatIdx !== state.holdem.turnSeat || state.players[seatIdx].pokerFolded || state.players[seatIdx].chips <= 0) return;
       clearTurnCountdown();
       const p = state.players[seatIdx];
       const desired = Math.max(state.holdem.currentBet + 50, targetTotalBet);
@@ -4374,10 +4471,11 @@
         seatIdx
       });
       recordMove(p.name, `Raise $${p.pokerBet}`, `${p.name} raises to $${p.pokerBet}`, seatIdx);
-      state.holdem.turnSeat = (state.holdem.turnSeat + 1) % state.players.length;
+      state.holdem.nextSeat = (seatIdx + 1) % state.players.length;
+      state.holdem.turnSeat = -1;
       broadcastRoomState();
       renderAll();
-      setGameTimeout(checkHoldemProgression, 750);
+      setGameTimeout(checkHoldemProgression, 450);
     }
 
     // =========================================================================
@@ -4435,7 +4533,7 @@
     }
 
     function bluffPlaySelectedCards(seatIdx, cardUids, chosenRank) {
-      if (state.bluff.phase !== 'playing' || seatIdx !== state.bluff.turnSeat) return;
+      if (state.bluff.phase !== 'playing' || seatIdx !== state.bluff.turnSeat || (state.bluff.lastReveal && state.bluff.lastPlay)) return;
       clearTurnCountdown();
       const p = state.players[seatIdx];
       if (!cardUids || cardUids.length < 1 || cardUids.length > 4) {
@@ -4481,7 +4579,7 @@
     }
 
     function bluffPassTurn(seatIdx) {
-      if (state.bluff.phase !== 'playing' || seatIdx !== state.bluff.turnSeat) return;
+      if (state.bluff.phase !== 'playing' || seatIdx !== state.bluff.turnSeat || (state.bluff.lastReveal && state.bluff.lastPlay)) return;
       clearTurnCountdown();
       if (!state.bluff.declaredRank) {
         showToast('Select cards to start the pile');
@@ -4515,8 +4613,8 @@
       scheduleAiBluffTurn();
     }
 
-    function bluffCallChallenge(challengerSeatIdx) {
-      if (state.bluff.phase !== 'playing' || !state.bluff.lastPlay) return;
+    function bluffCallChallenge(challengerSeatIdx, restoring = false) {
+      if (state.bluff.phase !== 'playing' || !state.bluff.lastPlay || (!restoring && (state.bluff.lastReveal || challengerSeatIdx !== state.bluff.turnSeat))) return;
       clearTurnCountdown();
       clearGameTimeout(window.__aiTurnTimer);
       const last = state.bluff.lastPlay;
@@ -4614,7 +4712,7 @@
         checkHoldemProgression();
       } else if (state.gameMode === 'bluff' && state.bluff.phase === 'playing') {
         const reveal = state.bluff.lastReveal;
-        if (reveal && state.bluff.lastPlay && Number.isInteger(reveal.challengerSeatIdx)) bluffCallChallenge(reveal.challengerSeatIdx);
+        if (reveal && state.bluff.lastPlay && Number.isInteger(reveal.challengerSeatIdx)) bluffCallChallenge(reveal.challengerSeatIdx, true);
         else scheduleAiBluffTurn();
       }
     }
@@ -4757,12 +4855,12 @@
             <div class="flex items-center justify-between p-3.5 rounded-2xl bg-charcoal-900 border border-white/5 shadow-md">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="relative shrink-0">
-                  <span class="w-10 h-10 rounded-lg ${isMe ? 'bg-zinc-100 text-zinc-950 font-bold' : 'bg-zinc-800 text-zinc-300'} border border-white/10 flex items-center justify-center text-xs font-bold font-mono">${initials}</span>
+                  <span class="w-10 h-10 rounded-lg ${isMe ? 'bg-zinc-100 text-zinc-950 font-bold' : 'bg-zinc-800 text-zinc-300'} border border-white/10 flex items-center justify-center text-xs font-bold font-mono">${escapeHtmlText(initials)}</span>
                   <span class="w-2.5 h-2.5 rounded-full ${p.isDisconnected ? 'bg-amber-400' : 'bg-emerald-400'} absolute -bottom-0.5 -right-0.5 ring-2 ring-charcoal-950"></span>
                 </div>
                 <div class="truncate">
                   <div class="flex items-center gap-1.5 truncate">
-                    <span class="text-sm font-bold text-white truncate">${p.name}</span>
+                    <span class="text-sm font-bold text-white truncate">${escapeHtmlText(p.name)}</span>
                   </div>
                   <div class="text-[11px] font-mono text-zinc-400">$${p.chips} bankroll</div>
                 </div>
@@ -4816,7 +4914,9 @@
     }
 
     function renderAll() {
-      if (state.inRoom && !restoringAfterReload) {
+      document.body.classList.toggle('at-table', state.inRoom && !state.inWaitingRoom);
+      document.body.classList.toggle('is-table-host', state.inRoom && isHostUser());
+      if (state.inRoom && !soloGame && !restoringAfterReload) {
         safeSetSession('noir_active_session', JSON.stringify({ roomCode: state.roomCode, hostId: state.hostId, isSpectator: state.isSpectator }));
       }
       const lobbyView = document.getElementById('lobbyView');
@@ -4834,9 +4934,15 @@
 
       const notice = document.getElementById('connectionNotice');
       const host = state.players.find(p => p.id === state.hostId);
-      const connectionMessage = state.inRoom && socket && (!isSocketConnected || sessionRecovering || gameClockPaused) ? 'Connection lost. Game paused while reconnecting…' : state.inRoom && host && host.isDisconnected ? 'Host temporarily offline. Waiting for reconnection…' : '';
+      const connectionMessage = state.inRoom && !soloGame && socket && (!isSocketConnected || sessionRecovering || gameClockPaused) ? 'Connection lost. Game paused while reconnecting…' : state.inRoom && host && host.isDisconnected ? 'Host temporarily offline. Waiting for reconnection…' : '';
       notice.textContent = connectionMessage;
       notice.classList.toggle('hidden', !connectionMessage);
+
+      const currentView = !state.inRoom ? 'lobby' : state.inWaitingRoom ? 'waiting' : 'table';
+      if (document.body.dataset.view !== currentView) {
+        document.body.dataset.view = currentView;
+        window.scrollTo(0, 0);
+      }
 
       // Top Nav Bar Sync
       document.getElementById('navUserChipsVal').textContent = (me.chips ?? STARTING_CHIPS).toLocaleString();
@@ -4865,6 +4971,8 @@
         gamePills.classList.add('hidden');
 
         document.getElementById('headerRoomCode').textContent = state.roomCode;
+        document.getElementById('btnHeaderCopyCode').classList.remove('hidden');
+        document.getElementById('multiplayerSyncDot').classList.remove('hidden');
         renderWaitingRoom();
         return;
       }
@@ -4878,14 +4986,18 @@
       gamePills.classList.remove('hidden');
       gamePills.classList.add('flex');
 
-      document.getElementById('headerRoomCode').textContent = state.roomCode;
+      document.getElementById('headerRoomCode').textContent = soloGame ? 'SOLO' : state.roomCode;
+      document.getElementById('btnHeaderCopyCode').classList.toggle('hidden', soloGame);
+      document.getElementById('multiplayerSyncDot').classList.toggle('hidden', soloGame);
       document.getElementById('modalRoomCodeText').textContent = state.roomCode;
       document.getElementById('modalShareUrlText').textContent =
         window.location.origin + window.location.pathname + '?room=' + state.roomCode;
 
       // Update Game Selector Tabs
+      document.getElementById('phoneGamePicker').value = state.gameMode;
       document.querySelectorAll('.game-tab-btn').forEach(btn => {
         const g = btn.getAttribute('data-game');
+        btn.disabled = !isHostUser() || g === state.gameMode;
         if (g === state.gameMode) {
           btn.className = 'game-tab-btn px-3 py-1 rounded-md text-xs font-bold bg-rose-600 text-white transition';
         } else {
@@ -4905,7 +5017,7 @@
                   ? 'bg-rose-600 text-white font-bold'
                   : 'bg-charcoal-900 text-zinc-400 hover:text-white border border-white/5'
               }">
-                <div class="truncate">${p.name}</div>
+                <div class="truncate">${escapeHtmlText(p.name)}</div>
                 <div class="text-[10px] opacity-75 font-mono">$${p.chips}</div>
               </button>
             `;
@@ -4923,7 +5035,6 @@
       }
 
       // Context Banner Spotlight
-      document.getElementById('tableActionBanner').textContent = state.bannerText;
 
       const activeTurnIdx =
         state.gameMode === 'blackjack'
@@ -4933,16 +5044,19 @@
           : state.bluff.turnSeat;
 
       const isRoundActive =
-        (state.gameMode === 'blackjack' && state.bj.phase === 'playing') ||
+        (state.gameMode === 'blackjack' && state.bj.phase === 'playing' && !state.bj.pendingTurn) ||
         (state.gameMode === 'holdem' && state.holdem.phase !== 'showdown') ||
         (state.gameMode === 'bluff' && state.bluff.phase === 'playing');
       const isUserTurnNow = isRoundActive && activeTurnIdx === state.activeSeatIndex;
 
       const turnGuidance = document.getElementById('turnGuidance');
       const activePlayer = state.players[activeTurnIdx];
-      turnGuidance.textContent = isRoundActive && activePlayer ? (isUserTurnNow && !state.isSpectator ? 'Your turn — choose an action below' : `${activePlayer.name}’s turn`) : (state.bannerText || 'Waiting for the next hand');
-      turnGuidance.classList.toggle('text-rose-300', isUserTurnNow && !state.isSpectator);
-      document.getElementById('tableRules').textContent = gameRules[state.gameMode];
+      const turnMessage = isRoundActive && activePlayer
+        ? isUserTurnNow && !state.isSpectator ? 'Your turn' : `${activePlayer.name}’s turn`
+        : state.bannerText || 'Waiting for the next hand';
+      document.getElementById('tableActionBanner').textContent = turnMessage;
+      if (turnGuidance.textContent !== turnMessage) turnGuidance.textContent = turnMessage;
+      document.getElementById('liveMoveSpotlight').classList.toggle('is-your-turn', isUserTurnNow && !state.isSpectator);
       renderHandHistory();
       renderHandResult();
       const needsRebuy = !state.isSpectator && me.id === getStoredMyId() && me.chips === 0;
@@ -5042,10 +5156,10 @@
               <div class="flex items-center justify-between gap-1">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <div class="relative shrink-0">
-                    <span class="w-6 h-6 rounded-full bg-charcoal-800 border border-white/15 flex items-center justify-center text-[10px] font-bold text-zinc-200 font-mono">${initials}</span>
+                    <span class="w-6 h-6 rounded-full bg-charcoal-800 border border-white/15 flex items-center justify-center text-[10px] font-bold text-zinc-200 font-mono">${escapeHtmlText(initials)}</span>
                     <span class="w-1.5 h-1.5 rounded-full ${isTurn ? 'bg-rose-500' : 'bg-emerald-400'} absolute -bottom-0.5 -right-0.5 ring-1 ring-black"></span>
                   </div>
-                  <span class="text-xs font-bold text-white truncate">${p.name}</span>
+                  <span class="text-xs font-bold text-white truncate">${escapeHtmlText(p.name)}</span>
                   ${rolePill}
                   ${turnTimerBadge}
                   ${reconnectBadge}
@@ -5132,8 +5246,9 @@
 
       const myScore = me.cards.length ? calcBlackjackScore(me.cards).total : 0;
       const statusBadge = me.bjStatus && me.bjStatus !== 'PLAYING' ? ` • ${me.bjStatus}` : '';
+      const handLabel = me.bjSplit && state.bj.phase === 'playing' ? `Hand ${me.bjSplit.first ? 2 : 1} of 2` : 'Hand total';
       document.getElementById('activeHandEvalBadge').textContent = me.cards.length
-        ? `Hand Total: ${myScore}${statusBadge}`
+        ? `${handLabel}: ${myScore}${statusBadge}`
         : `Selected Bet: $${me.bjBet || 100}`;
       document.getElementById('activePlayerRoleBadge').classList.add('hidden');
 
@@ -5158,8 +5273,8 @@
       document.getElementById('bjActionPanel').classList.toggle('hidden', isSpec || isBetting);
       document.getElementById('bjCurrentBetInput').textContent = me.bjBet || 100;
 
-      const isMyTurn = state.bj.phase === 'playing' && state.bj.turnSeat === state.activeSeatIndex;
-      const canSplit = isMyTurn && me.cards.length === 2 && me.cards[0].rank === me.cards[1].rank && me.chips >= me.bjBet;
+      const isMyTurn = state.bj.phase === 'playing' && !state.bj.pendingTurn && state.bj.turnSeat === state.activeSeatIndex && me.bjStatus === 'PLAYING' && calcBlackjackScore(me.cards).total < 21;
+      const canSplit = isMyTurn && !me.bjSplit && me.cards.length === 2 && me.cards[0].rank === me.cards[1].rank && me.chips >= me.bjBet;
       const canDouble = isMyTurn && me.cards.length === 2 && me.chips >= me.bjBet;
       document.getElementById('btnBjDeal').disabled = !state.players.some(p => p.chips > 0);
       document.getElementById('btnBjHit').disabled = !isMyTurn;
@@ -5171,7 +5286,7 @@
     function renderHoldemView(me) {
       document.getElementById('holdemPotAmount').textContent = state.holdem.pot;
       document.getElementById('holdemStreetBadge').textContent = state.holdem.phase.toUpperCase();
-      const toCall = Math.max(0, state.holdem.currentBet - me.pokerBet);
+      const toCall = Math.max(0, state.holdem.currentBet - (me.pokerBet || 0));
       document.getElementById('holdemCurrentBet').textContent = '$' + toCall;
 
       const roleBadge = document.getElementById('activePlayerRoleBadge');
@@ -5241,7 +5356,7 @@
         toCall === 0 ? 'Check' : `Call $${Math.min(me.chips, toCall)}`;
 
       const isShowdown = state.holdem.phase === 'showdown';
-      const isMyHoldemTurn = !isShowdown && state.holdem.turnSeat === state.activeSeatIndex && !me.pokerFolded;
+      const isMyHoldemTurn = !isShowdown && state.holdem.turnSeat === state.activeSeatIndex && !me.pokerFolded && me.chips > 0;
       document.getElementById('btnPokerFold').disabled = !isMyHoldemTurn;
       document.getElementById('btnPokerCheckCall').disabled = !isMyHoldemTurn;
       const canRaise = isMyHoldemTurn && me.chips > toCall;
@@ -5251,16 +5366,27 @@
         b.disabled = !canRaise;
       });
 
-      document.getElementById('holdemRaiseRow').classList.toggle('hidden', isShowdown);
+      if (!canRaise) holdemSizingOpen = false;
+      document.getElementById('holdemRaiseRow').classList.toggle('hidden', !holdemSizingOpen);
       document.getElementById('holdemActionButtonsGrid').classList.toggle('hidden', isShowdown);
       document.getElementById('btnPokerNewHand').classList.toggle('hidden', !isShowdown);
 
       const slider = document.getElementById('holdemRaiseSlider');
-      const minRaise = Math.min(me.chips + me.pokerBet, state.holdem.currentBet + 50);
+      const minRaise = Math.min(me.chips + (me.pokerBet || 0), state.holdem.currentBet + 50);
       slider.min = minRaise;
-      slider.max = Math.max(minRaise, me.chips + me.pokerBet);
+      slider.max = Math.max(minRaise, me.chips + (me.pokerBet || 0));
       if (parseInt(slider.value, 10) < minRaise) slider.value = minRaise;
-      document.getElementById('holdemRaiseVal').textContent = slider.value;
+      updateHoldemRaiseLabel();
+    }
+
+    function updateHoldemRaiseLabel() {
+      const slider = document.getElementById('holdemRaiseSlider');
+      const button = document.getElementById('btnPokerRaise');
+      const amount = Number(slider.value).toLocaleString();
+      const verb = state.holdem.currentBet > 0 ? 'Raise' : 'Bet';
+      document.getElementById('holdemRaiseVal').textContent = amount;
+      button.textContent = holdemSizingOpen ? `${verb} $${amount}` : verb;
+      button.setAttribute('aria-expanded', String(holdemSizingOpen));
     }
 
     function renderBluffView(me) {
@@ -5321,6 +5447,7 @@
       const canPickRank = !state.bluff.declaredRank;
       document.getElementById('bluffRankPickerLabel').textContent = canPickRank ? 'Pick Claim Rank:' : 'Locked to:';
 
+      rankBtns.hidden = !canPickRank;
       rankBtns.innerHTML = RANKS.map(r => {
         const currentTarget = state.bluff.declaredRank || state.bluff.chosenRankInput;
         const isSel = r === currentTarget;
@@ -5373,12 +5500,10 @@
               return;
             }
             selectedMap[uid] = true;
-            if (!state.bluff.declaredRank) {
-              const tappedObj = me.cards.find(c => c.uid === uid);
-              if (tappedObj) state.bluff.chosenRankInput = tappedObj.rank;
-            }
           }
+          const scrollLeft = handRow.scrollLeft;
           renderAll();
+          handRow.scrollLeft = scrollLeft;
           if (restoreFocus) {
             const replacement = Array.from(handRow.querySelectorAll('[data-card-uid]')).find(el => el.getAttribute('data-card-uid') === uid);
             if (replacement) replacement.focus({ preventScroll: true });
@@ -5393,7 +5518,7 @@
         });
       });
 
-      const isMyBluffTurn = state.bluff.phase === 'playing' && state.bluff.turnSeat === state.activeSeatIndex;
+      const isMyBluffTurn = state.bluff.phase === 'playing' && state.bluff.turnSeat === state.activeSeatIndex && !(state.bluff.lastReveal && state.bluff.lastPlay);
       const targetRank = state.bluff.declaredRank || state.bluff.chosenRankInput;
       const btnPlay = document.getElementById('btnBluffPlayCards');
       btnPlay.textContent = selectedList.length ? `Play ${selectedList.length}x ${targetRank}` : 'Select cards to play';
@@ -5468,12 +5593,14 @@
         safeSetSession('noir_active_session', '');
         clearGameTimers();
         sessionRecovering = false;
+        holdemSizingOpen = false;
         clearTurnCountdown();
-        if (typeof socket !== 'undefined' && socket && isSocketConnected && state.inRoom) {
+        if (!soloGame && socket && isSocketConnected && state.inRoom) {
           try {
             socket.emit('leave_room', { roomCode: state.roomCode, playerId: state.myPlayerId });
           } catch (e) {}
         }
+        soloGame = false;
         state.inRoom = false;
         state.inWaitingRoom = false;
         state.isSpectator = false;
@@ -5495,7 +5622,7 @@
       document.querySelectorAll('[data-lobby-quick-game]').forEach(btn => {
         btn.addEventListener('click', () => {
           const game = btn.getAttribute('data-lobby-quick-game');
-          createPrivateRoom(STARTING_CHIPS, 4, game, true);
+          createPrivateRoom(4, game, true);
         });
       });
 
@@ -5537,10 +5664,9 @@
         const hostInput = document.getElementById('inputCreateHostName');
         const hostName = (hostInput?.value || getStoredPlayerName()).trim().slice(0, 14) || 'Alex';
         saveStoredPlayerName(hostName);
-        const chips = STARTING_CHIPS;
         const maxSeats = parseInt(document.getElementById('selectFriendSeats').value, 10) || 4;
         document.getElementById('createRoomModal').classList.add('hidden');
-        createPrivateRoom(chips, maxSeats, modalChosenGame);
+        createPrivateRoom(maxSeats, modalChosenGame);
       });
 
       // Join Room Button & Enter Key (Opens Join Table Modal with Name Customization)
@@ -5749,9 +5875,20 @@
       });
 
       // Download Standalone HTML
-      document.getElementById('btnDownloadHtml').addEventListener('click', () => {
+      document.getElementById('btnDownloadHtml').addEventListener('click', async () => {
         try {
-          const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          let root = document.documentElement;
+          const stylesheet = document.getElementById('utilityStyles');
+          if (stylesheet) {
+            const [page, css] = await Promise.all([fetch(location.pathname), fetch(stylesheet.href)]);
+            if (!page.ok || !css.ok) throw new Error('Missing source assets');
+            root = new DOMParser().parseFromString(await page.text(), 'text/html').documentElement;
+            const styles = document.createElement('style');
+            styles.textContent = await css.text();
+            root.querySelector('#utilityStyles').replaceWith(styles);
+            root.querySelector('#socketClient').remove();
+          }
+          const htmlContent = '<!DOCTYPE html>\n' + root.outerHTML;
           const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -5790,30 +5927,36 @@
         });
       });
 
+      document.getElementById('phoneGamePicker').addEventListener('change', event => {
+        const game = event.currentTarget.value;
+        Array.from(document.querySelectorAll('.game-tab-btn')).find(tab => tab.dataset.game === game)?.click();
+        event.currentTarget.value = state.gameMode;
+      });
+
       // Game Switcher Tabs
       document.querySelectorAll('.game-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          switchGameMode(btn.getAttribute('data-game'));
+          if (!isHostUser()) return;
+          const inHand = state.gameMode === 'blackjack' ? state.bj.phase !== 'betting'
+            : state.gameMode === 'holdem' ? state.holdem.phase !== 'showdown'
+            : state.bluff.phase !== 'gameover';
+          if (inHand) { showToast('Finish the current hand before switching games'); return; }
+          switchGameMode(btn.dataset.game);
         });
       });
 
       // 1. BLACKJACK EVENT LISTENERS
+      const requestWager = (amount, reset = false) => {
+        dispatchTableAction('bj_set_wager', { seatIdx: state.activeSeatIndex, amount, reset });
+      };
       document.querySelectorAll('.bj-chip-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const add = parseInt(btn.getAttribute('data-bj-chip'), 10);
-          const me = state.players[state.activeSeatIndex];
-          if (me) {
-            me.bjBet = Math.min(me.chips, (me.bjBet || 0) + add);
-            renderAll();
-          }
+          requestWager(add);
         });
       });
       document.getElementById('btnBjClearBet').addEventListener('click', () => {
-        const me = state.players[state.activeSeatIndex];
-        if (me) {
-          me.bjBet = 25;
-          renderAll();
-        }
+        requestWager(25, true);
       });
       document.getElementById('btnBjDeal').addEventListener('click', () => {
         dispatchTableAction('bj_deal');
@@ -5833,12 +5976,11 @@
 
       // 2. TEXAS HOLD'EM EVENT LISTENERS
       const raiseSlider = document.getElementById('holdemRaiseSlider');
-      raiseSlider.addEventListener('input', () => {
-        document.getElementById('holdemRaiseVal').textContent = raiseSlider.value;
-      });
+      raiseSlider.addEventListener('input', updateHoldemRaiseLabel);
       document.querySelectorAll('.poker-preset-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const me = state.players[state.activeSeatIndex];
+          if (!me) return;
           const type = btn.getAttribute('data-poker-preset');
           let val = state.holdem.currentBet + 50;
           if (type === 'half') val = state.holdem.currentBet + Math.max(50, Math.floor(state.holdem.pot / 2));
@@ -5846,7 +5988,7 @@
           if (type === 'allin') val = me.chips + me.pokerBet;
           val = Math.min(me.chips + me.pokerBet, Math.max(50, val));
           raiseSlider.value = val;
-          document.getElementById('holdemRaiseVal').textContent = val;
+          updateHoldemRaiseLabel();
         });
       });
       document.getElementById('holdemRankingsButton').addEventListener('click', () => {
@@ -5860,9 +6002,15 @@
       document.getElementById('btnPokerCheckCall').addEventListener('click', () => {
         dispatchTableAction('poker_check_call', { seatIdx: state.activeSeatIndex });
       });
-      document.getElementById('btnPokerRaise').addEventListener('click', () => {
-        const val = parseInt(raiseSlider.value, 10) || state.holdem.currentBet + 100;
-        dispatchTableAction('poker_raise', { seatIdx: state.activeSeatIndex, amount: val });
+      document.getElementById('btnPokerRaise').addEventListener('click', event => {
+        if (!holdemSizingOpen) {
+          holdemSizingOpen = true;
+          raiseSlider.value = raiseSlider.min;
+          renderHoldemView(state.players[state.activeSeatIndex]);
+          event.currentTarget.scrollIntoView({ block: 'nearest' });
+          return;
+        }
+        dispatchTableAction('poker_raise', { seatIdx: state.activeSeatIndex, amount: Number(raiseSlider.value) });
       });
       document.getElementById('btnPokerNewHand').addEventListener('click', () => {
         dispatchTableAction('poker_new_hand');
